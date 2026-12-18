@@ -27,6 +27,9 @@ const cache = z.union([
   z.strictObject({
     read: positive,
     minimum: z.int().positive().nullable(),
+    // Eligibility and billing granularity are separate constraints.
+    blockTokens: z.int().positive().optional(),
+    uncachedTailTokens: z.int().nonnegative().optional(),
     writes: z.array(
       z.strictObject({ minutes: z.int().positive(), price: positive }),
     ),

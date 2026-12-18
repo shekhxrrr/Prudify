@@ -2,7 +2,7 @@
 
 Text API in USD per million billable tokens. Checked 2026-12-17. Use standard short rates unless a condition applies. Prices are point-in-time published figures, not invoice guarantees. Unknown means no reliable rate established. Unsupported means excluded by the current support list. Neither means zero. All model-specific limits and supplementary links below were reviewed on the same date. No account-level calls were made.
 
-Where a provider publishes a multiplier, the corresponding amounts below are exact decimal derivations. No discounts for tools, regional routing, taxes, special contracts, or free quotas. The separate 20% Meterline assumption is specified in the assignment (p. 3), not a provider rate. No engine is active yet.
+Where a provider publishes a multiplier, the corresponding amounts below are exact decimal derivations. No discounts for tools, regional routing, taxes, special contracts, or free quotas. The separate 20% Meterline assumption is specified in the assignment (p. 3), not a provider rate. [Engine assumptions and coverage](ARCHITECTURE.md#cost-engine) describe when each price applies.
 
 ## OpenAI
 
@@ -72,17 +72,17 @@ Standard global pricing. See [cache eligibility](https://platform.claude.com/doc
 
 ## Google
 
-Use text and include billable thinking tokens. [Implicit caching](https://ai.google.dev/gemini-api/docs/caching) on Gemini 4 has a scheduled write change on 2027-01-12. Refresh before then. Explicit storage only applies to Flash-Lite here. Use the listed batch read price only for eligible hits.
+Use text and include billable thinking tokens. [Implicit caching](https://ai.google.dev/gemini-api/docs/caching) on Gemini 4 has a scheduled write change on 2027-01-12. Refresh before then. The [generateContent cache guide](https://ai.google.dev/gemini-api/docs/caching?generate-content=true) leaves the last 2,050 Gemini 4 tokens uncached. For Flash-Lite, only model explicit storage when eligibility and retention have been confirmed. Use the listed batch read price only for eligible hits.
 
 - Gemini 4 Carbon: input $4 / output $20 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-17
 - Prompt caching: write no separate write price listed / read $0.2 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-17
-  - Implicit hits only. Recheck write fee before January 12, 2027. Minimum 4096 tokens.
+  - Implicit hits only. The last 2,050 tokens stay uncached. Recheck write fee before January 12, 2027. Minimum 4096 tokens.
 - Batch: input $2 / output $10 / cache read $0.1 per 1M tokens. Cache stacking: yes — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-17
 - [Model reference](https://ai.google.dev/gemini-api/docs/models/gemini-4-carbon) · `gemini-4-carbon` · Production · context 1,048,576 · standard max output 65,536
 
 - Gemini 4 Neon: input $3 / output $15 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-17
 - Prompt caching: write no separate write price listed / read $0.15 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-17
-  - Implicit hits only. Recheck write fee before January 12, 2027. Minimum 4096 tokens.
+  - Implicit hits only. The last 2,050 tokens stay uncached. Recheck write fee before January 12, 2027. Minimum 4096 tokens.
 - Batch: input $1.5 / output $7.5 / cache read $0.075 per 1M tokens. Cache stacking: yes — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-17
 - [Model reference](https://ai.google.dev/gemini-api/docs/models/gemini-4-neon) · `gemini-4-neon` · Production · context 1,048,576 · standard max output 65,536
 
@@ -94,11 +94,11 @@ Use text and include billable thinking tokens. [Implicit caching](https://ai.goo
 
 ## Mistral
 
-Standard global rates. [Batch](https://docs.mistral.ai/inference/batch-processing) halves input and output. Apply [prefix caching](https://docs.mistral.ai/inference/conversations/advanced/prompt-caching) only for models with a published rate. A dash is not free caching. Confirm Large 4 pricing again before release.
+Standard global rates. [Batch](https://docs.mistral.ai/inference/batch-processing) halves input and output. Apply [prefix caching](https://docs.mistral.ai/inference/conversations/advanced/prompt-caching) only for models with a published rate. Only complete 64-token cache blocks count. A dash is not free caching. Confirm Large 4 pricing again before release.
 
 - Mistral Large 4: input $0.7 / output $2.1 per 1M tokens — https://docs.mistral.ai/inference/pricing — checked 2026-12-17
 - Prompt caching: write no separate write price listed / read $0.07 per 1M tokens — https://docs.mistral.ai/inference/pricing — checked 2026-12-17
-  - Match the prefix and cache key. No verified minimum. No verified fixed minimum.
+  - Match the prefix and cache key. Only full 64-token blocks qualify. Minimum 64 tokens.
 - Batch: input $0.35 / output $1.05 per 1M tokens. Cache stacking: unknown — https://docs.mistral.ai/inference/pricing — checked 2026-12-17
 - [Model reference](https://docs.mistral.ai/models/mistral-large-4-0) · `mistral-large` · Production · context 1M · standard max output unverified
 
@@ -114,7 +114,7 @@ Standard global rates. [Batch](https://docs.mistral.ai/inference/batch-processin
 
 ## DeepSeek
 
-Peak is the conservative baseline, weekdays 01:00–04:00 and 06:00–10:00 UTC excluding Chinese public holidays. Outside those windows use the off-peak row. No assumed traffic mix. See [disk cache rules](https://api-docs.deepseek.com/guides/kv_cache/). Two models only. Legacy names map to Flash.
+Peak is the high-cost scenario, weekdays 01:00–04:00 and 06:00–10:00 UTC excluding Chinese public holidays. Outside those windows use the off-peak row. No assumed traffic mix. See [disk cache rules](https://api-docs.deepseek.com/guides/kv_cache/). The engine reserves two cold requests for shared-prefix detection. Two models only. Legacy names map to Flash.
 
 - DeepSeek V4 Pro: input $1.32 / output $3.96 per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing/ — checked 2026-12-17
 - Prompt caching: write no separate write price listed / read $0.044 per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing/ — checked 2026-12-17
@@ -138,11 +138,11 @@ Peak is the conservative baseline, weekdays 01:00–04:00 and 06:00–10:00 UTC 
 
 ## Groq
 
-The [cache guide](https://console.groq.com/docs/prompt-caching) quotes 50% off but individual pages show rounded read prices. Use those displayed rates. [Batch](https://console.groq.com/docs/batch) halves standard token rates without stacking. Qwen is missing from both supported lists. Treat as unsupported until confirmed.
+The [cache guide](https://console.groq.com/docs/prompt-caching) quotes 50% off but individual pages show rounded read prices. Use those displayed rates and the upper bound of the published minimum range. [Batch](https://console.groq.com/docs/batch) halves standard token rates without stacking. Qwen is missing from both supported lists. Treat as unsupported until confirmed.
 
 - GPT-OSS 120B: input $0.33 / output $0.71 per 1M tokens — https://console.groq.com/docs/models — checked 2026-12-17
 - Prompt caching: write no separate write price listed / read $0.17 per 1M tokens — https://console.groq.com/docs/models — checked 2026-12-17
-  - Use the displayed model rate. The generic 50% cache rule differs by rounding. No verified fixed minimum.
+  - Use the displayed read rate. The guide gives a 128–1,024 token minimum range. Prudify requires 1,024. No verified fixed minimum.
 - Batch: input $0.165 / output $0.355 per 1M tokens. Cache stacking: no — https://console.groq.com/docs/models — checked 2026-12-17
 - [Model reference](https://console.groq.com/docs/model/openai/gpt-oss-120b) · `openai/gpt-oss-120b` · Production · context 131,072 · standard max output 65,536
 
@@ -153,7 +153,7 @@ The [cache guide](https://console.groq.com/docs/prompt-caching) quotes 50% off b
 
 - GPT-OSS 20B: input $0.17 / output $0.36 per 1M tokens — https://console.groq.com/docs/models — checked 2026-12-17
 - Prompt caching: write no separate write price listed / read $0.09 per 1M tokens — https://console.groq.com/docs/models — checked 2026-12-17
-  - Use the displayed model rate. The generic 50% cache rule differs by rounding. No verified fixed minimum.
+  - Use the displayed read rate. The guide gives a 128–1,024 token minimum range. Prudify requires 1,024. No verified fixed minimum.
 - Batch: input $0.085 / output $0.18 per 1M tokens. Cache stacking: no — https://console.groq.com/docs/models — checked 2026-12-17
 - [Model reference](https://console.groq.com/docs/model/openai/gpt-oss-20b) · `openai/gpt-oss-20b` · Production · context 131,072 · standard max output 65,536
 

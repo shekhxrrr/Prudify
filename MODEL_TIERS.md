@@ -6,6 +6,8 @@ These are conservative planning judgments based on provider documentation, not m
 
 For chat assess instruction following. Classification needs faithful structured extraction. Summarisation needs reliable condensation. Code needs programming evidence. RAG requires grounded synthesis, for which reasoning is only a proxy. Agent tasks require reliable multi-step tools. Treat unmeasured cross-provider ties as uncertain. Provider pages are not independent evaluations. Preview models may be priced but should not be production recommendations.
 
+For the engine, “must stay frontier” accepts only Frontier. “Good enough is fine” accepts General and Frontier. “Cheapest that works” also admits Focused for bounded tasks. Apply the same floor to both routing legs. Compare full-line list costs at the supplied token mix, then evaluate compatible discounts separately. Only lower-list-price alternatives can replace the current model.
+
 Position describes the selected general text lineup. For closed models, "smallest" means the entry offering, not a claim about parameter count. Groq groups the priced open-weight models by nominal size. DeepSeek has two distinct active direct endpoints. Anthropic’s fourth model increases breadth but leaves the DeepSeek mid-tier requirement unresolved. Do not count aliases.
 
 | Model and evidence | Position | Chat | Classification/extraction | Summarisation | Code generation | RAG/Q&A | Agentic/multi-step | Judgment |

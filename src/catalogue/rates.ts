@@ -72,11 +72,12 @@ export function gemini(
     cache: {
       read,
       minimum: lite ? null : 4096,
+      uncachedTailTokens: lite ? 0 : 2050,
       writes: [],
       storagePerHour: lite ? "1" : null,
       rule: lite
         ? "Explicit storage billed per million tokens per hour. Verify minimum before use."
-        : "Implicit hits only. Recheck write fee before January 12, 2027.",
+        : "Implicit hits only. The last 2,050 tokens stay uncached. Recheck write fee before January 12, 2027.",
     },
     batch: batch(input, output, "yes", read),
   };
@@ -88,10 +89,11 @@ export function mistral(input: string, output: string, read?: string): Card {
     cache: read
       ? {
           read,
-          minimum: null,
+          minimum: 64,
+          blockTokens: 64,
           writes: [],
           storagePerHour: null,
-          rule: "Match the prefix and cache key. No verified minimum.",
+          rule: "Match the prefix and cache key. Only full 64-token blocks qualify.",
         }
       : "unknown",
     batch: batch(input, output, "unknown"),
@@ -121,7 +123,7 @@ export function groq(input: string, output: string, read?: string): Card {
           minimum: null,
           writes: [],
           storagePerHour: null,
-          rule: "Use the displayed model rate. The generic 50% cache rule differs by rounding.",
+          rule: "Use the displayed read rate. The guide gives a 128–1,024 token minimum range. Prudify requires 1,024.",
         }
       : "unsupported",
     batch: read ? batch(input, output, "no") : "unsupported",
