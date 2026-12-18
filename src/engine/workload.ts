@@ -65,7 +65,10 @@ function tokens(label: string) {
     (parts[2] === "M" ? 1_000_000 : parts[2] === "K" ? 1000 : 1)
   );
 }
-export function capacityError(m: Model, line: Workload) {
+export function capacityError(
+  m: Model,
+  line: Pick<Workload, "input_tokens" | "output_tokens">,
+) {
   if (m.outputLimit && line.output_tokens > tokens(m.outputLimit))
     return "Output exceeds the standard model limit";
   const total =

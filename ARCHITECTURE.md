@@ -1,48 +1,45 @@
 # Prudify architecture
 
-## Active path
-
-```mermaid
-flowchart LR
-  Sources[Official prices and model pages] -->|manual review| TS[TypeScript catalogue]
-  TS --> Z[Zod validation]
-  Z --> Page[Next.js static page]
-  Page --> Browser[Search, filters and model details]
-  Z --> Docs[Pricing sources and model tiers]
-  Z --> Engine[TypeScript cost engine]
-  Reviewed[Validated workload lines] --> Engine
-  Engine --> Estimate[Exact USD estimates and comparison data]
-  SQL[Postgres migration] --> Tests[Embedded PostgreSQL tests]
-```
-
-Next.js App Router supports static rendering for the catalogue and later server-side handlers in the same TypeScript project. This keeps the existing Vercel workflow and avoids a second backend deployment. Page generation validates the catalogue. Only the explorer needs client state. It sorts display prices using numeric comparisons, never floating-point invoice math. No runtime scraping, cookies, analytics, contact collection or model calls occur here.
-
-The UI uses Tailwind, an adapted shadcn/ui button, Manrope headings and IBM Plex Sans with tabular figures. The green accent indicates actions, pale seafoam indicates selection and forest text anchors the numeric table. The cover is original procedural contour artwork with no data meaning. Small screens move provider and position under the model and keep cache details inside the disclosure. Mobile targets are performance 85, accessibility 90 and best practices 90 on the deployment.
-
-## Planned end-to-end path
+## Application paths
 
 ```mermaid
 flowchart TD
- D[Workload description] --> Guard[Size, IP and budget checks]
- Guard --> Groq[Groq JSON extraction]
- Groq --> Validate[Schema validation]
- Guard -->|blocked| Manual[Manual workload form]
+ Sources[Official rates and evidence] --> Catalogue[Validated TypeScript catalogue]
+ Catalogue --> Docs[Pricing and quality documents]
+ Catalogue --> Explorer[Static Next.js page and filters]
+ Catalogue --> Engine[Deterministic engine]
+ Browser[Plain English in this tab] -->|explicit extraction| API[POST /api/intake]
+ API --> Limits[Size and origin checks, HMAC and PostgreSQL limits]
+ Limits -->|reserved| Groq[GPT-OSS 20B strict JSON]
+ Groq --> Verify[Zod and catalogue checks]
+ Limits -->|denied| Manual[Manual editor]
  Groq -->|error or timeout| Manual
- Validate -->|invalid| Manual
- Validate -->|mark inferred fields| Review[Edit and confirm multiple lines]
- Manual --> Review
- Review --> Engine[Deterministic TypeScript cost engine]
- Engine --> Results[Breakdown and top three alternatives]
- Engine --> Save[Validated report snapshot]
- Save --> Share[Public allowlist and OG image]
- Results -->|optional contact after viewing| Lead[Private lead and transactional email]
+ Verify -->|invalid| Manual
+ Verify -->|editable draft| Manual
+ Manual <--> Draft[Versioned local storage]
+ Manual -->|review and validate| Engine
+ Engine --> Preview[Four USD totals and assumptions]
+ Preview -. later .-> Report[Full breakdown and top three alternatives]
+ Report -. later .-> Snapshot[Server revalidation and immutable report]
+ Snapshot -. later .-> Public[Public projection and share image]
+ Report -. optional after results .-> Contact[Private lead and transactional email]
 ```
 
-Persist structured form edits across reloads. Do not persist raw descriptions in reports. Server validation must enforce provider/model pairs, token limits, task, quality and valid shares. Treat unknown models and invented fields as input failures. Never calculate from an unreviewed parse. The email provider remains undecided.
+Next.js App Router keeps the interactive React page, typed schemas and a Node-only API in one Vercel project. The pricing explorer and calculator work without credentials. The catalogue is checked at module load and when regenerating pricing documentation. Input changes never fetch prices. The architecture keeps ordinary calculations local and requires a server round trip only for extraction. The planned report service must revalidate inputs and recompute amounts itself before saving anything.
+
+Tailwind, the adapted shadcn/ui button and scoped calculator styles share Manrope headings, IBM Plex Sans, forest text and seafoam surfaces. The original contour artwork has no numerical meaning. Labels, field-specific errors, focus movement, keyboard controls and editable numeric counterparts to the sliders support accessible review. Desktop widths follow the existing wrapper. The deployed mobile Lighthouse targets remain performance 85, accessibility 90 and best practices 90.
+
+## Workload editor and review
+
+1. Choose a provider, then a model. Changing provider clears the dependent model. The six tasks and three quality options map to the engine codes. Average counts accept whole tokens and properly grouped thousands. Repeated input and delayable requests are separate percentages. Manual rows start with both optimisations at zero. Typed percentages accept up to two decimal places, sliders use whole percentage steps, and string conversion yields integer basis points.
+2. The versioned browser draft stores 1–100 structured rows and field provenance in localStorage, including unfinished edits. The current catalogue date and model pairs must match on restoration. Invalid snapshots reset with a warning. The free-text draft and chosen mode use sessionStorage for tab reloads. No confirmation, credential, calculation or raw description is written to localStorage. Clearing the last workload removes the saved rows. Clear text separately. Devices with blocked storage can still calculate in memory. Other users of the same browser profile may see saved rows.
+3. Plain English sends only the description after a button press. The [prompt and strict response schema](PROMPTS.md) contain the current catalogue IDs and no prices. Only explicit fields or marked suggestions can enter review. Absent, ambiguous and unsupported entries stay blank. The server checks present fields even on partial lines and runs full validation on complete lines. It rejects mismatches, invalid shape, extra fields and overflow as a unit, avoiding a partial estimate. Matching a name in the description cannot prove the model attached a value to the correct workload. The review checkbox remains required after every edit and reload for extracted lines, including when all fields have been changed.
+4. Successful extraction replaces an untouched empty row or appends to the current draft. Repeated submissions append again. Every draft change removes the old estimate. On failure the editor reopens with earlier rows intact. No retry or auto-calculation occurs. Inputs remain editable with AI disabled.
+5. Calculate revalidates all rows, then calls the same engine with a UTC date bounded below by the catalogue snapshot. It returns four USD totals, exact amounts, explanations and warnings. Rounding uses BigInt for display only. A positive sub-half-cent value displays as less than a cent. The engine retains alternatives, conditional commitment and per-lever data for the later report. The browser preview writes no report or lead to Supabase.
 
 ## Cost engine
 
-`estimate(reviewedLines, options)` in [src/engine/index.ts](src/engine/index.ts) is a synchronous, pure TypeScript function. The catalogue page remains independently usable. The engine reads no credentials, makes no network calls, and uses no clock or random inputs. An endpoint must validate the input again on the server before saving any future report. AI will only propose editable fields.
+`estimate(reviewedLines, options)` in [src/engine/index.ts](src/engine/index.ts) is a synchronous, pure TypeScript function. The catalogue page remains independently usable. The engine reads no credentials, makes no network calls, and uses no clock or random inputs. An endpoint must validate the input again on the server before saving any future report. AI proposes editable fields only.
 
 ### Contract
 
@@ -58,7 +55,7 @@ Persist structured form edits across reloads. Do not persist raw descriptions in
 | `prefix_bps` | Repeated share of **input tokens**. Requires input. |
 | `delay_bps` | Share of **requests** that can wait 24 hours. |
 
-Both shares use integer basis points, so 5,000 means 50%. These names and codes match the existing PostgreSQL constraints. The engine returns the validated fields, a one-sentence reason, warnings, scenario details, up to three comparison rows, and report totals. A Zod error identifies the offending line and field. The next milestone will handle form persistence, AI output validation, inferred fields and confirmation.
+Both shares use integer basis points, so 5,000 means 50%. These names and codes match the existing PostgreSQL constraints. The engine returns the validated fields, a one-sentence reason, warnings, scenario details, up to three comparison rows, and report totals. A Zod error identifies the offending line and field. The input layer handles draft storage, extraction validation, provenance and confirmation.
 
 ### How the bill is calculated
 
@@ -103,11 +100,15 @@ The README fixture sends 1,000 classification requests with 2,000 input and 100 
 
 ## Abuse and cost safety
 
-No live API endpoint exists yet. The SQL functions are prerequisites, not end-to-end enforcement. Use a dedicated free-tier key with paid upgrades disabled. The candidate [GPT-OSS 20B](https://console.groq.com/docs/model/openai/gpt-oss-20b) supports [structured output](https://console.groq.com/docs/structured-outputs). Published [free plan limits](https://console.groq.com/docs/rate-limits) checked 2026-12-17 were 10 RPM, 100 requests/day, 8K TPM and 200K tokens/day. Verify account limits before use. These are ceilings, not availability guarantees.
+The endpoint uses a dedicated Groq Free organisation with billing disabled. The published [production model list](https://console.groq.com/docs/models), [strict output support](https://console.groq.com/docs/structured-outputs), [chat parameters](https://console.groq.com/docs/api-reference) and [free limits](https://console.groq.com/docs/rate-limits) were reviewed on 2026-12-18. Account-level availability must still be checked. At review, GPT-OSS 20B listed 10 RPM, 100 requests/day, 8,000 TPM and 200,000 tokens/day. Shared quotas can run out sooner. No paid fallback, provider retries, tools or browser API key are enabled.
 
-Proposed server controls, subject to testing: limit the body before parsing to 8 KiB, limit description to 2,000 characters and output to 1,024 tokens including reasoning. Verify the whole tokenized request fits the provider allowance. Allow five intake or three lead requests per minute per trusted IP. Hash normalized platform IPs server-side with HMAC-SHA256, expire counters after 24 hours and avoid logging bodies, digests and credentials. Fixed windows can burst at boundaries. No automatic retry. Abort after eight seconds and show editable manual input with the reason.
-
-Before dispatch, reserve a conservative worst case including system prompt, schema, all input and capped output at full uncached rates, rounded up. Use server-owned limits and rates only. Deny dispatch if rates or bounds are uncertain. The SQL upsert locks the global UTC bucket, enforces a maximum of 5,000,000 micro-USD, and issues a unique reservation. A trusted final usage record can refund unused allocation once. On ambiguous failure keep the hold. Block AI on denial, outage or quota exhaustion. Manual use remains available. Do not share the key with other apps. Keep billing off even with accounting active. Test midnight boundaries and simultaneous HTTP requests before enabling.
+- The Node handler accepts JSON POST only, checks supplied Origin against the HTTP authority and rejects cross-site browser requests. This is a browser safeguard. Scripts can omit Origin, so server quotas apply independently. Reject encoded bodies, limit streamed bytes to 8 KiB before JSON parsing, and require one well-formed description of at most 2,000 UTF-16 units. Only structured output up to 64 KiB with a normal stop and at most six workload lines can pass.
+- On direct [Vercel ingress](https://vercel.com/docs/headers/request-headers), use the platform's single `x-vercel-forwarded-for` address. Reject missing or malformed addresses, normalize IPv6 including IPv4-mapped addresses and HMAC with a server-only secret. Avoid an additional reverse proxy. Local development uses a single loopback bucket. Standalone production servers without this trust boundary disable extraction. Never spoof VERCEL in a real environment.
+- The service client calls `take_request` with scope intake and five calls per IP per fixed database minute. Boundaries can allow short bursts. Shared IPs share a quota. Rotating IPs cannot bypass the independent global limit. These checks protect dispatches, not arbitrary traffic to the hosting platform.
+- Before every outbound call, require a valid UUID from `reserve_llm(50000)`. The M1 migration serializes the UTC daily balance with an atomic conditional upsert. A balance above 5,000,000 micro-USD cannot be reserved. This caps dispatches at 100 per database UTC day across instances sharing one project. Each attempt holds $0.05 for that day, including provider rejection and timeout. The route intentionally never calls `settle_llm`. This sacrifices utilization for predictable bounds. The hold is an internal allowance, never a charge to a visitor.
+- [Groq's 20B model card](https://console.groq.com/docs/model/openai/gpt-oss-20b) lists 131,072 context tokens at $0.17 input and $0.36 output per million. Even pricing every context token as output gives 131,072 × $0.36 / 1,000,000 = $0.04718592. This covers prompt, schema, description and completion together. The server also caps generated tokens at 2,048, checks the catalogue bound before use and fixes the model. The calculation assumes the published context and standard rates. Recheck pricing on updates. Use the key only with this deployment and one shared database. Never add billing. Database reservations cannot cap other software using a copied key.
+- Each database call has a 2.5 s timeout and retries disabled. The single Groq call has 8 s, the browser has 16 s and the route has a 20 s platform duration setting. Reaching the budget returns HTTP 429 and manual entry until the next UTC day. Database outages, absent credentials and invalid receipts also prevent dispatch. The application logs no raw text, IPs, keys or model output. HMAC digests are pseudonymous. Database counters persist until maintained. Purge old request windows regularly, e.g. older than 24 hours. Never clear current-day allocations. Review platform and provider retention separately.
+- The future contact endpoint still needs its own validation and IP gate. Sharing and transactional delivery remain deferred. The present app sends no email.
 
 ## Data and scale
 

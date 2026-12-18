@@ -1,11 +1,20 @@
 import { Button } from "@/components/ui/button";
 import { ArrowDown, ChevronDown } from "lucide-react";
 import { models, checked } from "@/catalogue";
+import Calculator from "@/components/calculator";
 import Explorer from "@/components/explorer";
 const answers = [
   [
+    "Where do I find my token counts?",
+    "Use the usage totals from your provider. Divide input and output tokens separately by the number of requests over the same period. For the repeated share, divide the length of the identical starting text by the average input length. Use 0% if none repeats.",
+  ],
+  [
+    "What happens to my data?",
+    "Your editable workloads stay in this browser until cleared. Plain English stores the description in this tab and sends it to Groq only when you extract workloads. The server keeps rate and budget counters, including a keyed hash of your IP. Manual estimates run locally.",
+  ],
+  [
     "What does Prudify compare?",
-    "Prudify is a free LLM pricing tool by Meterline. This early release compares published text API prices. It does not estimate a specific workload or collect contact details. Searches and filters run in your browser.",
+    "Prudify estimates the cost of your text API workloads. It checks cheaper models against your task and quality needs, then compares routing, batch and caching options. Confirm quality on your own examples before switching.",
   ],
   [
     "How should I read the prices?",
@@ -23,8 +32,8 @@ const answers = [
 export default function Home() {
   return (
     <>
-      <a className="skip" href="#models">
-        Skip to model pricing
+      <a className="skip" href="#calculator">
+        Skip to calculator
       </a>
       <header>
         <div className="wrap bar">
@@ -32,6 +41,7 @@ export default function Home() {
             Prudify
           </a>
           <nav>
+            <a href="#calculator">Calculator</a>
             <a href="#models">Model pricing</a>
             <a href="#method">Methodology</a>
           </nav>
@@ -49,16 +59,22 @@ export default function Home() {
               <em>made clear.</em>
             </h1>
             <p>
-              Compare input, output and cached token prices across{" "}
+              Estimate your monthly spend and compare savings across{" "}
               {models.length} models from six providers.
             </p>
-            <Button asChild className="cta">
-              <a href="#models">
-                Explore models <ArrowDown size={17} />
+            <div className="hero-actions">
+              <Button asChild className="cta">
+                <a href="#calculator">
+                  Estimate savings <ArrowDown size={17} />
+                </a>
+              </Button>
+              <a className="explore-link" href="#models">
+                Explore models
               </a>
-            </Button>
+            </div>
           </div>
         </section>
+        <Calculator />
         <Explorer models={models} checked={checked} />
         <section className="wrap method" id="method">
           <h2>Methodology</h2>

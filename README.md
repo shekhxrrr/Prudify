@@ -6,7 +6,7 @@ Prudify helps founders and engineers compare LLM API prices across six providers
 
 ## Scope
 
-The website currently shows the price explorer. The engine runs locally through TypeScript or tests. Both work without credentials. The workload form, AI intake, report dashboard, live database writes, email and sharing are future milestones. Screenshots and the demo video should document the completed deployment.
+Use the calculator for multiple workloads, optional [plain English intake](PROMPTS.md) and a four-number savings preview. Manual entry and the price explorer run without credentials. The optional AI endpoint uses Supabase for rate and spending controls only. A full results report, saving, email and public sharing remain for later milestones. The final README still needs three deployed screenshots and a demo video link.
 
 **Coverage gap.** 18 priced entries include four Anthropic models and two direct DeepSeek models. DeepSeek's two active endpoints leave its third position open. Qwen on Groq is a preview. Check both before submission. See the evidence files for exact assumptions and unknown rates.
 
@@ -19,7 +19,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. Try filtering Groq, searching for 20B, opening details and clearing the filters. To check production locally, stop development first.
+Open http://localhost:3000. Choose **Estimate savings**. Select a provider, model, task and quality floor. Enter monthly requests and both token averages. Type the percentage of each prompt that repeats and the percentage of requests that can wait 24 hours. Add other workloads if needed and select **Calculate savings**. Try the offline fixture below, reload to check the draft, then filter the catalogue for Groq and search for 20B. Stop development before a production build.
 
 ```sh
 npm run lint
@@ -59,8 +59,10 @@ The typed [entry point](src/engine/index.ts) accepts reviewed workloads. Each li
 
 1. Use a dedicated empty Supabase Free project. Confirm the plan before provisioning. Open SQL Editor, create a query and run the full contents of [001_foundation.sql](supabase/migrations/001_foundation.sql) once. It creates six tables and three protected functions in one transaction. Do not re-run it on an existing schema or disable RLS.
 2. Run the read-only checks in [verify.sql](supabase/tests/verify.sql). Expect six protected tables, no browser grants and function execution only for the service role among the three tested roles.
-3. If developing a server integration, copy .env.example to .env.local. Use the project URL for SUPABASE_URL and the private server key for SUPABASE_SERVICE_ROLE_KEY. Never use a NEXT_PUBLIC_ prefix for secrets. Do not paste keys into chats, screenshots, or version control.
-4. GROQ_API_KEY and IP_HASH_SECRET are reserved for later endpoints. Generate the latter with a cryptographically random source (at least 32 bytes). No email credentials are required. Keep the catalogue credential-free.
+3. Enable the Data API for the public schema, keeping browser grants revoked. Create a server-only [Supabase secret key](https://supabase.com/docs/guides/getting-started/api-keys) in Project Settings → API Keys. Keep the existing variable name `SUPABASE_SERVICE_ROLE_KEY` for this secret. Set `SUPABASE_URL` to the HTTPS project URL.
+4. Check the [Groq limits](https://console.groq.com/docs/rate-limits) for a dedicated Free organisation. Use a dedicated [Groq API key](https://console.groq.com/keys) for GPT-OSS 20B only. Decline paid upgrades. Store it in `GROQ_API_KEY`. Generate `IP_HASH_SECRET` locally with 32 cryptographically random bytes encoded as hex.
+5. Put these four values in an ignored `.env.local` and restart `npm run dev`. Copy `.env.example` only if a local file does not exist. Use direct Vercel ingress in production and add the same server variables to the Production environment before the next authorised deployment. Never use a NEXT_PUBLIC_ prefix for secrets. Keep secrets out of screenshots, logs, chat and Git.
+6. Try Plain English with synthetic text. Check model names, inferred values and missing fields before confirming and calculating. The app saves structured drafts locally and uses tab storage for free text. It sends the description only after explicit extraction. Unavailable AI or limits return to manual entry. See [cost and rate controls](ARCHITECTURE.md#abuse-and-cost-safety). Standalone production mode without Vercel ingress deliberately disables AI.
 
 ## Deployment
 

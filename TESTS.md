@@ -62,8 +62,57 @@ Run `npm test -- tests/engine.test.ts`. Run the explicit replacement regression 
 
 The exact-price fixtures deliberately detect catalogue drift. When updating prices, recheck provider pages and recalculate affected expectations independently. The [worked example](ARCHITECTURE.md#worked-example) gives a hand check for case 3.
 
+## tests/workloads.test.ts
+
+Run `npm test -- tests/workloads.test.ts`. The inputs are synthetic. The real M2 engine computes results.
+
+1. Maps grouped integer counts and exact percentage points to the engine contract.
+2. Rejects missing counts, bad grouping, fractions, unsafe integers and malformed shares.
+3. Resets dependent models and rejects stale provider pairs or context overflow.
+4. Keeps incomplete edits and field provenance through a reload without confirming.
+5. Recovers from stale snapshots, corrupt storage, injected fields and bad model IDs.
+6. Appends to existing work without overwriting, silently truncating or exceeding 100.
+7. Reproduces the M2 hand calculation offline including the full alternative set.
+8. Produces the same multi-line plans as a direct engine call and honours cache review dates.
+9. Displays exact cent rounding even for very large and sub-cent values.
+
+## tests/extraction.test.ts
+
+Run `npm test -- tests/extraction.test.ts`. Fixtures exercise the actual extraction parser with controlled provider output.
+
+1. Extracts two editable workloads in order and marks derived fields conservatively.
+2. Leaves ambiguous, unsupported and missing values visibly blank, without a price.
+3. Rejects silent model substitution even if the guessed ID belongs to the catalogue.
+4. Rejects malformed JSON, invalid tasks, extra recommendations and unknown provider pairs.
+5. Rejects unsafe, fractional or excessive counts and invalid token shares, including partial lines.
+6. Requires confirmation, accepts edits, and produces exact reviewed totals.
+7. Isolates untrusted user instructions from the fixed strict schema and system message.
+8. Keeps the complete deployed prompt and response format in PROMPTS.md.
+9. Separates legacy suffixes from live IDs and recognises explicit quality labels.
+10. Still requires confirmation after editing every extracted field.
+
+## tests/intake.test.ts
+
+Run `npm test -- tests/intake.test.ts`. The HTTP handler runs with mocked network fetches. No hosted service or real credential is involved.
+
+1. Uses the platform IP, normalizes equivalent addresses, and refuses spoofed lists.
+2. Blocks cross-origin, unexpected content types, malformed, overlong and extra fields before dispatch.
+3. Fails closed without each server secret, the project URL or a trusted address.
+4. Passes only a keyed digest to the IP gate and stops before the budget call on denial.
+5. Reserves a full context bound, stopping on daily exhaustion before any provider request.
+6. Fails closed on database errors and invalid reservation receipts.
+7. Dispatches one bounded strict request and only returns a reviewable draft.
+8. Discards truncated, oversized and malformed completions without returning raw content.
+9. Handles provider quota, upstream errors and network failure with no retry or budget refund.
+10. Aborts delayed provider responses at the configured deadline and keeps the hold.
+11. Returns manual fallback messages on invalid responses and still computes without a key.
+12. Accepts the public origin when Next uses an internal hostname.
+
 ## Other checks
 
-Run `npm run lint`, `npm run typecheck`, `npm run docs`, `npm run build` and `npm audit`. Check for unintended changes in the generated documentation. Test the production server with `npm start`. Verify mobile and desktop widths, keyboard navigation, Groq filtering, model-ID search, details, empty results, reset and numeric sort. No AI endpoint exists in this milestone.
+The suite has 74 cases across six files. The 43 original tests remain unchanged. Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run docs`, `npm run build` and `npm audit`. Check that the two generated pricing files did not drift. Prompt drift is checked by Vitest. The following additional checks are separate from the test count.
 
-The current suite has 43 tests, with 17 original foundation cases and 26 engine cases. At least two LLM output validation tests remain due with the AI intake. Workload shape checks alone cannot meet that requirement. Before launch also test concurrent reservations against real Postgres, public redaction, provider timeouts, the completed email flow and deployed mobile Lighthouse.
+- Serve the build locally. Test keyboard skip navigation and focus on empty submit. Calculate the README example, expand exact figures, add and remove a second workload, change provider, refresh and recover from bad browser storage. Confirm that edits invalidate the prior result. Test the catalogue filters, detail disclosure, clear and price sort.
+- Without credentials, submit a synthetic plain description. Expect a clear message, an editable manual form and retained drafts. With a mocked extraction, verify appended rows, provenance, missing-field errors, confirmation and a recalculation with both workloads. Check viewport widths 320–1920 px and run axe on input, review and preview states. Browser and database stress checks are external verification exercises, outside the npm test runner.
+- For isolated concurrency testing, create a disposable PostgreSQL database with the three test roles, apply 001 and issue parallel calls from independent sessions under service_role. Within one minute 48 calls of take_request for the same digest with limit 5 should admit five. In a fresh UTC day bucket 154 calls of reserve_llm(50000) should yield 100 unique tickets and a balance of 5,000,000. A further reservation of one microdollar should return null. Never run this load check against production.
+- For live verification, use the Free organisation and a dedicated project. Confirm actual Groq responses for complete, incomplete and ambiguous workloads. Inspect Supabase counters and confirm deployed Vercel forwarding, GitHub CI and mobile Lighthouse. Confirm upstream rate limits and guard behavior before relying on the endpoint. Browser axe checks do not establish a Lighthouse score.
