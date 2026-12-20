@@ -116,3 +116,14 @@ The suite has 74 cases across six files. The 43 original tests remain unchanged.
 - Without credentials, submit a synthetic plain description. Expect a clear message, an editable manual form and retained drafts. With a mocked extraction, verify appended rows, provenance, missing-field errors, confirmation and a recalculation with both workloads. Check viewport widths 320–1920 px and run axe on input, review and preview states. Browser and database stress checks are external verification exercises, outside the npm test runner.
 - For isolated concurrency testing, create a disposable PostgreSQL database with the three test roles, apply 001 and issue parallel calls from independent sessions under service_role. Within one minute 48 calls of take_request for the same digest with limit 5 should admit five. In a fresh UTC day bucket 154 calls of reserve_llm(50000) should yield 100 unique tickets and a balance of 5,000,000. A further reservation of one microdollar should return null. Never run this load check against production.
 - For live verification, use the Free organisation and a dedicated project. Confirm actual Groq responses for complete, incomplete and ambiguous workloads. Inspect Supabase counters and confirm deployed Vercel forwarding, GitHub CI and mobile Lighthouse. Confirm upstream rate limits and guard behavior before relying on the endpoint. Browser axe checks do not establish a Lighthouse score.
+
+## Production verification - 2026-12-20
+
+- Production homepage returned HTTP 200 and contains the cost calculator.
+- Previous local verification: all 74 automated tests passed.
+- Production plain-English extraction succeeded on the second attempt.
+- The initial extraction failure correctly presented the manual fallback and preserved the description.
+- The exact cause of the initial extraction failure remains unconfirmed.
+- Hosted Supabase verification confirmed row-level security and server-only RPC permissions.
+- Local live extraction recorded a USD 0.05 internal budget reservation.
+- Real credentials remain excluded from the repository.
