@@ -81,16 +81,28 @@ export function clientIp(headers: Headers) {
     .join(".");
 }
 
-async function readJson(message: Request | Response, limit: number) {
+export async function readJson(
+  message: Request | Response,
+  limit: number,
+  timeout?: number,
+) {
   if (Number(message.headers.get("content-length")) > limit || !message.body)
     throw new Error("Invalid size");
   const reader = message.body.getReader();
+  let timedOut = false;
+  const timer = timeout
+    ? setTimeout(() => {
+        timedOut = true;
+        void reader.cancel().catch(() => {});
+      }, timeout)
+    : undefined;
   const decoder = new TextDecoder("utf-8", { fatal: true });
   let bytes = 0,
     text = "";
   try {
     for (;;) {
       const { done, value } = await reader.read();
+      if (timedOut) throw Error("Read timeout");
       if (done) break;
       bytes += value.byteLength;
       if (bytes > limit) throw new Error("Too large");
@@ -98,6 +110,7 @@ async function readJson(message: Request | Response, limit: number) {
     }
     return JSON.parse(text + decoder.decode());
   } finally {
+    clearTimeout(timer);
     void reader.cancel().catch(() => {});
   }
 }

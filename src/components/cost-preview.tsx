@@ -1,5 +1,7 @@
+"use client";
+import type { Source } from "../server/snapshot";
 import { ArrowDownRight, Pencil, TriangleAlert } from "lucide-react";
-import type { CostReport } from "../engine";
+import type { DisplayReport as CostReport } from "../server/snapshot";
 import { money } from "../intake/preview";
 import {
   breakdown,
@@ -135,9 +137,11 @@ function Contributions({ report: r }: { report: CostReport }) {
 export default function CostPreview({
   report,
   onEdit,
+  sources,
 }: {
   report: CostReport;
-  onEdit: EditWorkload;
+  onEdit?: EditWorkload;
+  sources?: Source[];
 }) {
   const count = report.lines.length;
   const checked = new Intl.DateTimeFormat("en-GB", {
@@ -163,10 +167,12 @@ export default function CostPreview({
             <span>Prices checked {checked}</span>
           </p>
         </div>
-        <button type="button" className="pr-edit" onClick={() => onEdit(1)}>
-          <Pencil size={15} aria-hidden="true" />
-          Edit workloads
-        </button>
+        {onEdit && (
+          <button type="button" className="pr-edit" onClick={() => onEdit(1)}>
+            <Pencil size={15} aria-hidden="true" />
+            Edit workloads
+          </button>
+        )}
       </div>
       {requiresReview && (
         <p className="pr-alert">
@@ -188,7 +194,7 @@ export default function CostPreview({
         <Overview report={report} />
         <Contributions report={report} />
       </div>
-      {earlyGuidance && <NextStep report={report} />}
+      {earlyGuidance && onEdit && <NextStep report={report} />}
       <div className="pr-between pr-line-heading">
         <h4>Workload recommendations</h4>
         <span className="pr-muted">Expand to compare models</span>
@@ -200,11 +206,12 @@ export default function CostPreview({
             line={line}
             number={index + 1}
             onEdit={onEdit}
+            sources={sources}
           />
         ))}
       </div>
       <Commitment report={report} />
-      {!earlyGuidance && <NextStep report={report} />}
+      {!earlyGuidance && onEdit && <NextStep report={report} />}
       <Methodology report={report} />
     </section>
   );

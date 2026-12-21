@@ -10,7 +10,7 @@ const answers = [
   ],
   [
     "What happens to my data?",
-    "Your editable workloads stay in this browser until cleared. Plain English stores the description in this tab and sends it to Groq only when you extract workloads. The server keeps rate and budget counters, including a keyed hash of your IP. Manual estimates run locally.",
+    "Your editable workloads stay in this browser until cleared. Plain English stores the description in this tab and sends it to Groq only when you extract workloads. The server keeps rate and budget counters, including a keyed hash of your IP. Manual estimates run locally. Saving a report sends reviewed workloads and contact details to our server. Anyone with the link can see the workloads and estimates. Contact details and the original description stay out of the public report.",
   ],
   [
     "What does Prudify compare?",

@@ -1,3 +1,4 @@
+import type { Source } from "../server/snapshot";
 import { useState } from "react";
 import Image from "next/image";
 import { ArrowUpRight, ChevronDown, Pencil } from "lucide-react";
@@ -46,9 +47,7 @@ function Identity({
     </span>
   );
 }
-function evidenceFor(id: string, provider: string) {
-  return models.find((m) => m.id === id && m.provider === provider)!;
-}
+
 function Sources({
   price,
   quality,
@@ -72,7 +71,15 @@ function Sources({
   );
 }
 
-export function PlanDetails({ line }: { line: Line }) {
+export function PlanDetails({
+  line,
+  sources = models,
+}: {
+  line: Line;
+  sources?: Source[];
+}) {
+  const evidenceFor = (id: string, provider: string) =>
+    sources.find((m) => m.id === id && m.provider === provider)!;
   const { workload: w, alternatives, qualityReviewRequired: review } = line;
   const task = taskLabels[w.task];
   const current = evidenceFor(w.model_id, w.provider);
@@ -84,6 +91,12 @@ export function PlanDetails({ line }: { line: Line }) {
         <div>
           <h5>{review ? "Check before switching" : "Why this plan"}</h5>
           <p>{line.reason}</p>
+          <p>
+            {w.input_tokens.toLocaleString("en-US")} input and{" "}
+            {w.output_tokens.toLocaleString("en-US")} output tokens per request
+            · {w.prefix_bps / 100}% repeated input · {w.delay_bps / 100}% can
+            wait 24 hours
+          </p>
           {line.selected === "routing" && <p>{line.routingNote}</p>}
         </div>
         <div>
@@ -228,10 +241,12 @@ export function WorkloadResult({
   line,
   number,
   onEdit,
+  sources,
 }: {
   line: Line;
   number: number;
-  onEdit: EditWorkload;
+  onEdit?: EditWorkload;
+  sources?: Source[];
 }) {
   const [open, setOpen] = useState(false);
   const w = line.workload;
@@ -275,15 +290,17 @@ export function WorkloadResult({
       </summary>
       {open && (
         <div className="pr-inside">
-          <PlanDetails line={line} />
-          <button
-            type="button"
-            className="pr-edit"
-            onClick={() => onEdit(number)}
-          >
-            <Pencil size={14} aria-hidden="true" />
-            Edit workload {number}
-          </button>
+          <PlanDetails line={line} sources={sources} />
+          {onEdit && (
+            <button
+              type="button"
+              className="pr-edit"
+              onClick={() => onEdit(number)}
+            >
+              <Pencil size={14} aria-hidden="true" />
+              Edit workload {number}
+            </button>
+          )}
         </div>
       )}
     </details>

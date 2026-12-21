@@ -139,9 +139,22 @@ For browser verification, use the README fixture and a second Groq GPT-OSS 20B c
 
 Check the report at 320, 390, 768, 1024, 1440 and 1920 CSS pixels. Open the first row, compare providers and inspect exact amounts. Verify keyboard focus below the header, editing the second row, invalidation on edits, add, remove, description changes and review toggles. Confirm the AI review resets after changing an inferred row. Exercise zero, tiny, very large and 100-workload inputs. Check responsive layout and run axe in a browser separately from Vitest.
 
+## tests/reports.test.ts
+
+Run `npm test -- tests/reports.test.ts`. The 48 report cases use both migrations in isolated PGlite. The real Supabase client sends RPC requests through an in-process HTTP substitute. Resend responses are fixtures. No external account is involved.
+
+- Validate email, optional fields, allowed bands, request identity, encoding, byte limits, trusted IP, browser origin, destination, model pairing, numeric bounds and unknown fields including tampered amounts.
+- Check independent server totals, line order, sub-micro precision, a 100-row cross-catalogue snapshot and confirmed AI and manual parity.
+- Exercise rollback of a late failure, replays, conflicting keys, restricted browser roles, per-minute read and save windows, daily storage and mail ceilings and recipient limits.
+- Verify opt-in timestamps and band restrictions for price drops and calls, including saving with no follow-up or optional fields.
+- Reopen historical IDs, reject missing reports and malformed totals, strip nested extra fields and check public OG and Twitter metadata.
+- Exercise accepted mail, rejection, invalid acknowledgements, timeout, pending status, failed database access, restricted test sender and missing configuration.
+
+For an integration check, use a disposable database with both migrations and a loopback origin. Save the README example, exercise a failed request and retry, open the resulting link in a new browser profile, refresh, expand a workload and compare exact values. Verify the response and metadata contain no contact markers. Confirm a 1200 × 630 PNG at the image URL and a 404 for a random absent ID. Test standard, price and call paths separately. On an authorised deployment use only a permitted inbox and confirm provider status separately from receipt. Never use a live quota for load tests.
+
 ## Other checks
 
-The suite has 96 cases across seven files. All 74 earlier tests remain unchanged. Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run docs`, `npm run build` and `npm audit`. Check that the two generated pricing files did not drift. Prompt drift is checked by Vitest. The following additional checks are separate from the test count.
+The suite has 144 cases across eight files. All 96 earlier cases remain unchanged. Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run docs`, `npm run build` and `npm audit`. Check that the two generated pricing files did not drift. Prompt drift is checked by Vitest. The following additional checks are separate from the test count.
 
 - Serve the build locally. Test keyboard skip navigation and focus on empty submit. Calculate the README example, expand exact figures, add and remove a second workload, change provider, refresh and recover from bad browser storage. Confirm that edits invalidate the prior result. Test the catalogue filters, detail disclosure, clear and price sort.
 - Without credentials, submit a synthetic plain description. Expect a clear message, an editable manual form and retained drafts. With a mocked extraction, verify appended rows, provenance, missing-field errors, confirmation and a recalculation with both workloads. Check viewport widths 320–1920 px and run axe on input, review and results states. Browser and database stress checks are external verification exercises, outside the npm test runner.

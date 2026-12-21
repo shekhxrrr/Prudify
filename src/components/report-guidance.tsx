@@ -1,5 +1,6 @@
+import { SaveReport } from "./save-report";
 import { ChevronDown, ArrowUpRight } from "lucide-react";
-import type { CostReport } from "../engine";
+import type { DisplayReport as CostReport } from "../server/snapshot";
 import { money } from "../intake/preview";
 import { levers } from "../results/presentation";
 import { models } from "../catalogue";
@@ -41,7 +42,6 @@ export function Commitment({ report: r }: Props) {
   );
 }
 
-// Future lead capture belongs here, after the complete, ungated estimate.
 export function NextStep({ report: r }: Props) {
   const band = r.savingsBand;
   const high = band === "over-1000";
@@ -59,87 +59,90 @@ export function NextStep({ report: r }: Props) {
           : "Test the plan on real requests";
   return (
     <section className={"pr-next" + (high ? " pr-high" : "")}>
-      <h4>{title}</h4>
-      {review && (
-        <p>
-          Confirm the current model’s availability and test representative
-          outputs against your quality requirement. Then update the inputs and
-          recalculate.
-        </p>
-      )}
-      {high && (
-        <>
+      <div className="pr-advice">
+        <h4>{title}</h4>
+        {review && (
           <p>
-            Estimated monthly savings exceed $1,000. Meterline can help assess
-            which requests to route and whether steady demand justifies a
-            capacity commitment.
+            Confirm the current model’s availability and test representative
+            outputs against your quality requirement. Then update the inputs and
+            recalculate.
           </p>
-          <details>
-            <summary>
-              Prepare for a Meterline call{" "}
-              <ChevronDown size={17} aria-hidden="true" />
-            </summary>
+        )}
+        {high && (
+          <>
             <p>
-              Bring a recent invoice and examples of easy and difficult
-              requests. Compare the {money(r.optimizedMonthlyUsd)} monthly
-              estimate with your bill.{" "}
-              {r.commitment.eligibleListUsd === "0.00" ? (
-                "This plan has no eligible list charges. Ask how to pilot routing without losing quality."
-              ) : (
-                <>
-                  Ask how much of the {money(r.commitment.eligibleListUsd)} in
-                  eligible charges you could reliably commit to and how to test
-                  routing without losing quality.
-                </>
-              )}
+              Estimated monthly savings exceed $1,000. Meterline can help assess
+              which requests to route and whether steady demand justifies a
+              capacity commitment.
             </p>
+            <details>
+              <summary>
+                Prepare for a Meterline call{" "}
+                <ChevronDown size={17} aria-hidden="true" />
+              </summary>
+              <p>
+                Bring a recent invoice and examples of easy and difficult
+                requests. Compare the {money(r.optimizedMonthlyUsd)} monthly
+                estimate with your bill.{" "}
+                {r.commitment.eligibleListUsd === "0.00" ? (
+                  "This plan has no eligible list charges. Ask how to pilot routing without losing quality."
+                ) : (
+                  <>
+                    Ask how much of the {money(r.commitment.eligibleListUsd)} in
+                    eligible charges you could reliably commit to and how to
+                    test routing without losing quality.
+                  </>
+                )}
+              </p>
+              <p>
+                Send an inquiry to discuss your workloads. A meeting time is
+                arranged separately.
+              </p>
+            </details>
+          </>
+        )}
+        {watch && (
+          <>
             <p>
-              Online booking is unavailable. This checklist stays in your
-              browser.
+              {band === "already-efficient"
+                ? "No eligible plan reduces your bill at these prices and quality settings."
+                : "Estimated savings are below $50 a month. Testing and migration could cost more than you save."}{" "}
+              A price-drop alert could help you decide when to check again. You
+              can sign up with your report.
             </p>
-          </details>
-        </>
-      )}
-      {watch && (
-        <>
+            <details>
+              <summary>
+                See which prices to watch{" "}
+                <ChevronDown size={17} aria-hidden="true" />
+              </summary>
+              <p>
+                Recheck these models after a price change. Compare input, output
+                and cache rates using the same workload.
+              </p>
+              <div className="pr-links">
+                {names.map((name) => (
+                  <a
+                    key={name}
+                    href={models.find((m) => m.name === name)!.source}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {name} pricing <ArrowUpRight size={14} aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
+            </details>
+          </>
+        )}
+        {!review && band === "standard" && (
           <p>
-            {band === "already-efficient"
-              ? "No eligible plan reduces your bill at these prices and quality settings."
-              : "Estimated savings are below $50 a month. Testing and migration could cost more than you save."}{" "}
-            A price-drop alert could help you decide when to check again. Email
-            signup is unavailable.
+            Start with one workload. Compare quality and latency on a
+            representative sample, then check billed tokens, cache hits and
+            batch completion before expanding.
           </p>
-          <details>
-            <summary>
-              See which prices to watch{" "}
-              <ChevronDown size={17} aria-hidden="true" />
-            </summary>
-            <p>
-              Recheck these models after a price change. Compare input, output
-              and cache rates using the same workload.
-            </p>
-            <div className="pr-links">
-              {names.map((name) => (
-                <a
-                  key={name}
-                  href={models.find((m) => m.name === name)!.source}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {name} pricing <ArrowUpRight size={14} aria-hidden="true" />
-                </a>
-              ))}
-            </div>
-          </details>
-        </>
-      )}
-      {!review && band === "standard" && (
-        <p>
-          Start with one workload. Compare quality and latency on a
-          representative sample, then check billed tokens, cache hits and batch
-          completion before expanding.
-        </p>
-      )}
+        )}
+      </div>
+      <SaveReport report={r} />
     </section>
   );
 }

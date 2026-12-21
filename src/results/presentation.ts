@@ -1,4 +1,4 @@
-import type { CostReport } from "../engine/index.ts";
+import type { DisplayReport as CostReport } from "../server/snapshot";
 import { dollar } from "../engine/money.ts";
 
 export type Line = CostReport["lines"][number];
