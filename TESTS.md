@@ -108,12 +108,43 @@ Run `npm test -- tests/intake.test.ts`. The HTTP handler runs with mocked networ
 11. Returns manual fallback messages on invalid responses and still computes without a key.
 12. Accepts the public origin when Next uses an internal hostname.
 
+## tests/dashboard.test.tsx
+
+Run `npm test -- tests/dashboard.test.tsx`. The 22 cases use the real engine and React’s static renderer.
+
+1. Match the Astra headline, exact totals, reduction and bar width.
+2. Preserve Groq classification amounts and annual precision.
+3. Reconcile a mixed two-workload report and render both rows.
+4. Reject duplicate savings or a changed spend at the last supported decimal place.
+5. Show the actual routed split without adding a full switch.
+6. Preserve ranked prices, source links, quality evidence, trade-offs and the selection badge.
+7. Keep the frontier chat shortlist at two eligible alternatives.
+8. Explain an empty shortlist without endorsing a mismatched tier.
+9. Flag mixed reports even when savings are positive.
+10. Handle an efficient keep plan with no contribution denominator.
+11. Exclude unsupported discounts on a preview model.
+12. Show sub-cent amounts and the exact value.
+13. Preserve grouped large amounts beyond safe database projection.
+14. Cover undefined, fractional, negligible, near-full, full and invalid ratios.
+15. Preserve model rate precision.
+16. Keep commitment separate, reject stacking and handle zero eligibility.
+17. Show low-savings guidance just below $50.
+18. Use standard guidance at exactly $50.
+19. Use standard guidance at exactly $1,000.
+20. Show Meterline just above $1,000, even if the displayed amount rounds down.
+21. Compare manual and reviewed AI rows, then revalidate edited inputs.
+22. Render engine reasons across all six tasks and three floors.
+
+For browser verification, use the README fixture and a second Groq GPT-OSS 20B classification row with General quality, 40,000 requests, 600 input tokens, 60 output tokens, 20% repeated input and 50% delayable traffic. Its standalone exact amounts at the documented snapshot are $4.944 current, $2.70 optimised, $2.244 saved each month and $26.928 saved annually. Together the two rows save $22.080875 per month.
+
+Check the report at 320, 390, 768, 1024, 1440 and 1920 CSS pixels. Open the first row, compare providers and inspect exact amounts. Verify keyboard focus below the header, editing the second row, invalidation on edits, add, remove, description changes and review toggles. Confirm the AI review resets after changing an inferred row. Exercise zero, tiny, very large and 100-workload inputs. Check responsive layout and run axe in a browser separately from Vitest.
+
 ## Other checks
 
-The suite has 74 cases across six files. The 43 original tests remain unchanged. Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run docs`, `npm run build` and `npm audit`. Check that the two generated pricing files did not drift. Prompt drift is checked by Vitest. The following additional checks are separate from the test count.
+The suite has 96 cases across seven files. All 74 earlier tests remain unchanged. Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run docs`, `npm run build` and `npm audit`. Check that the two generated pricing files did not drift. Prompt drift is checked by Vitest. The following additional checks are separate from the test count.
 
 - Serve the build locally. Test keyboard skip navigation and focus on empty submit. Calculate the README example, expand exact figures, add and remove a second workload, change provider, refresh and recover from bad browser storage. Confirm that edits invalidate the prior result. Test the catalogue filters, detail disclosure, clear and price sort.
-- Without credentials, submit a synthetic plain description. Expect a clear message, an editable manual form and retained drafts. With a mocked extraction, verify appended rows, provenance, missing-field errors, confirmation and a recalculation with both workloads. Check viewport widths 320–1920 px and run axe on input, review and preview states. Browser and database stress checks are external verification exercises, outside the npm test runner.
+- Without credentials, submit a synthetic plain description. Expect a clear message, an editable manual form and retained drafts. With a mocked extraction, verify appended rows, provenance, missing-field errors, confirmation and a recalculation with both workloads. Check viewport widths 320–1920 px and run axe on input, review and results states. Browser and database stress checks are external verification exercises, outside the npm test runner.
 - For isolated concurrency testing, create a disposable PostgreSQL database with the three test roles, apply 001 and issue parallel calls from independent sessions under service_role. Within one minute 48 calls of take_request for the same digest with limit 5 should admit five. In a fresh UTC day bucket 154 calls of reserve_llm(50000) should yield 100 unique tickets and a balance of 5,000,000. A further reservation of one microdollar should return null. Never run this load check against production.
 - For live verification, use the Free organisation and a dedicated project. Confirm actual Groq responses for complete, incomplete and ambiguous workloads. Inspect Supabase counters and confirm deployed Vercel forwarding, GitHub CI and mobile Lighthouse. Confirm upstream rate limits and guard behavior before relying on the endpoint. Browser axe checks do not establish a Lighthouse score.
 

@@ -30,6 +30,7 @@ import { requestDraft } from "../intake/client";
 import { preview } from "../intake/preview";
 import type { CostReport } from "../engine";
 import "./calculator.css";
+import "./results.css";
 
 const textKey = "prudify.description.v1";
 const storageError =
@@ -38,7 +39,9 @@ function focusAfterRender(selector: string) {
   requestAnimationFrame(() => {
     const target = document.querySelector<HTMLElement>(selector);
     target?.focus({ preventScroll: true });
-    target?.scrollIntoView({ block: "center" });
+    target?.scrollIntoView({
+      block: selector === "#cost-preview" ? "start" : "center",
+    });
   });
 }
 
@@ -90,6 +93,7 @@ export default function Calculator() {
   }
   function describe(next: string) {
     setText(next);
+    setReport(null);
     setNotice("");
     try {
       if (next) sessionStorage.setItem(textKey, next);
@@ -351,8 +355,15 @@ export default function Calculator() {
               : "Workloads are saved in this browser. "}
             Calculations run on your device.
           </p>
-          {report && <CostPreview report={report} />}
         </form>
+      )}
+      {!plain && report && (
+        <CostPreview
+          report={report}
+          onEdit={(number) =>
+            focusAfterRender("#workload-" + number + "-provider")
+          }
+        />
       )}
     </section>
   );

@@ -6,7 +6,7 @@ Prudify helps founders and engineers compare LLM API prices across six providers
 
 ## Scope
 
-Use the calculator for multiple workloads, optional [plain English intake](PROMPTS.md) and a four-number savings preview. Manual entry and the price explorer run without credentials. The optional AI endpoint uses Supabase for rate and spending controls only. A full results report, saving, email and public sharing remain for later milestones. The final README still needs three deployed screenshots and a demo video link.
+Use the calculator for multiple workloads, optional [plain English intake](PROMPTS.md) and a detailed savings report. Manual entry and the price explorer run without credentials. The optional AI endpoint uses Supabase for rate and spending controls only. Report storage, booking, email signup, transactional delivery and public sharing remain for later milestones. The final README still needs three deployed screenshots and a demo video link.
 
 **Coverage gap.** 18 priced entries include four Anthropic models and two direct DeepSeek models. DeepSeek's two active endpoints leave its third position open. Qwen on Groq is a preview. Check both before submission. See the evidence files for exact assumptions and unknown rates.
 
@@ -30,6 +30,14 @@ npm run start
 ```
 
 Use `npm run start -- -H 127.0.0.1` on hosts that restrict network interface enumeration. Build and test need no external credentials. `npm run docs` regenerates both research files from the catalogue and scripts/docs.mts. Edit their sources before regenerating. CI checks for drift.
+
+## Read a savings report
+
+**Calculate savings** moves focus to a report below the editor. The top panel compares current and optimised monthly spend and shows how much the selected plans save each month and year. The bars compare both bills against current spend. The segmented bar divides the saving between model downgrade, batching, caching and routing. Read the adjacent amounts and percentages even when a sliver is too small to see. Open **See exact amounts** to check rounding and assumptions.
+
+Expand a workload to see the chosen plan, costs, task quality, warnings, sources and up to three suitable alternatives ranked by monthly list cost. List costs exclude the plan's batch, cache and routing effects. Use **Edit workload** to return to that row. Any edit removes the report. Review extracted rows again before recalculating.
+
+Meterline's hypothetical 20% commitment applies only to eligible remaining list charges. The main totals exclude it. Quality warnings take priority over an efficiency claim. The report offers a call checklist above $1,000 in monthly savings and links to provider prices below $50 or when already efficient. Those actions are local. No booking, signup or report submission occurs.
 
 ## Try the engine
 
