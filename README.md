@@ -95,3 +95,7 @@ Keep the existing GitHub connection, project, root folder and domain. Keep the N
 5. PostgreSQL also holds usage limits. It avoids another paid service, but an outage must disable AI and preserve manual entry.
 
 See [third-party notices](THIRD_PARTY.md) for icon and font credits.
+
+
+- **Demo Video:** [Watch Demo Video (2 min)](https://drive.google.com/drive/folders/12ycFJnwtQNmKAE7hED3q9gVW2bAy63zi)
+- **Verification Screenshots:** See [`screenshots/`](./screenshots/)
